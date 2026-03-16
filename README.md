@@ -36,3 +36,18 @@ It wrote the code, ran away, and now the game is unplayable.
 ## 🚀 Stretch Features
 
 - [ ] [If you choose to complete Challenge 4, insert a screenshot of your Enhanced Game UI here]
+
+
+# Problems:
+
+**Bug 1: "New Game" button did not work after winning**
+- Expected: After winning, clicking "New Game" should reset the game and start a fresh round with a new secret number.
+- What actually happened: The button did nothing — the game stayed on the win screen and could not be restarted without refreshing the page.
+
+**Bug 2: Hints were backwards (Go Lower / Go Higher mismatch)**
+- Expected: If my guess was too low, the hint should say "Go Higher." If my guess was too high, it should say "Go Lower."
+- What actually happened: The hints were reversed — the game told me to go lower when my number was actually too small, which made it impossible to use the hints correctly.
+
+**Bug 3: Submitting without a number decreased attempts and went negative**
+- Expected: If I clicked Submit without entering a number, the game should either ignore the submission or show a warning message.
+- What actually happened: The attempt counter still decreased, eventually going into negative numbers, which broke the attempt tracking completely.

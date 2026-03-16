@@ -3,7 +3,7 @@
 ## 🚨 The Situation
 
 You asked an AI to build a simple "Number Guessing Game" using Streamlit.
-It wrote the code, ran away, and now the game is unplayable. 
+It wrote the code, ran away, and now the game is unplayable.
 
 - You can't win.
 - The hints lie to you.
@@ -25,17 +25,37 @@ It wrote the code, ran away, and now the game is unplayable.
 
 ## 📝 Document Your Experience
 
-- [ ] Describe the game's purpose.
-- [ ] Detail which bugs you found.
-- [ ] Explain what fixes you applied.
+**Game Purpose**
+This is a number guessing game built with Streamlit. The player selects a difficulty (Easy, Normal, or Hard), which sets the secret number range and the number of allowed attempts. The player enters guesses and receives hints ("Go Higher" or "Go Lower") until they either guess correctly or run out of attempts. A score is tracked based on how quickly the player wins.
+
+**Bugs Found**
+
+| # | Bug | Where |
+|---|---|---|
+| 1 | Hints were backwards — "Go Higher" when guess was too high | `check_guess` in `app.py` / `logic_utils.py` |
+| 2 | New Game button did nothing after winning — status was never reset | `app.py` new_game block |
+| 3 | Submitting empty input decremented attempts into negatives | `app.py` submit block |
+| 4 | Secret cast to `str` on even attempts, breaking win detection | `app.py` submit block |
+| 5 | Hard difficulty range (1–50) was easier than Normal (1–100) | `get_range_for_difficulty` |
+| 6 | Attempts initialised to `1` but reset to `0` on New Game | `app.py` session state |
+
+**Fixes Applied**
+
+- Swapped the hint messages in `check_guess` so `guess > secret` → "Go LOWER" and `guess < secret` → "Go HIGHER"
+- Added `st.session_state.status = "playing"`, `score = 0`, and `history = []` to the New Game reset block
+- Moved `attempts += 1` inside the valid-input branch so empty/invalid submissions no longer count
+- Removed the `str()` cast on even attempts — `check_guess` now always compares int to int
+- Changed Hard difficulty range from `1–50` to `1–200` so it is harder than Normal
+- Changed attempts initial value from `1` to `0` to match the New Game reset value
+- Refactored all logic functions into `logic_utils.py` and added 10 pytest tests (all passing)
 
 ## 📸 Demo
 
-- [ ] [Insert a screenshot of your fixed, winning game here]
+![Winning game screenshot](public/image/sswin.png)
 
 ## 🚀 Stretch Features
 
-- [ ] [If you choose to complete Challenge 4, insert a screenshot of your Enhanced Game UI here]
+![Enhanced Game UI screenshot](public/image/sswin.png)
 
 
 # Problems:

@@ -62,15 +62,24 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
 
 ## 4. What did you learn about Streamlit and state?
 
-- In your own words, explain why the secret number kept changing in the original app.
-- How would you explain Streamlit "reruns" and session state to a friend who has never used Streamlit?
-- What change did you make that finally gave the game a stable secret number?
+- **Why did the secret number keep changing in the original app?**
+  - Every time the player clicked Submit, Streamlit re-ran the entire `app.py` script from top to bottom. Because the original code used `secret = random.randint(low, high)` outside of a session state check, it generated a brand new secret number on every rerun. So the number the player was guessing against was different on every single click, making it impossible to win.
+
+- **How would you explain Streamlit reruns and session state to a friend?**
+  - Imagine every time you click a button on a webpage, the whole page reloads from scratch and forgets everything. That is what Streamlit does — every interaction triggers a full script rerun. `st.session_state` is like a small notepad that survives those reloads. You write a value to it once (using `if "key" not in st.session_state`) and from then on Streamlit remembers it across reruns instead of recalculating it every time.
+
+- **What change finally gave the game a stable secret number?**
+  - Wrapping the secret number generation in `if "secret" not in st.session_state` made it stable. This check means the random number is only generated once — the very first time the page loads. On every subsequent rerun, Streamlit finds the key already in session state and skips the `random.randint` call entirely, keeping the same secret for the whole game.
 
 ---
 
 ## 5. Looking ahead: your developer habits
 
-- What is one habit or strategy from this project that you want to reuse in future labs or projects?
-  - This could be a testing habit, a prompting strategy, or a way you used Git.
-- What is one thing you would do differently next time you work with AI on a coding task?
-- In one or two sentences, describe how this project changed the way you think about AI generated code.
+- **One habit to reuse in future projects:**
+  - Writing pytest tests that directly target each bug before closing it out. This project showed me that a test is the only way to be certain a fix works — manual testing alone can miss edge cases. I will write at least one test per bug fix in future labs so regressions are caught automatically.
+
+- **One thing to do differently next time:**
+  - Next time I would verify AI-generated code by reading it line by line before running it, rather than running it first and debugging later. The original broken app had misleading comments (like the `TypeError` fallback) that made the bugs harder to spot. Reading first means I catch those issues before they waste testing time.
+
+- **How this project changed the way I think about AI-generated code:**
+  - Before this project I assumed AI-generated code was either correct or obviously broken. This project showed me that AI can write code that looks reasonable and even has comments explaining its logic, but still contains subtle bugs that only surface under specific conditions. AI is a useful first draft, not a finished product — it always needs a human to review, test, and verify it.

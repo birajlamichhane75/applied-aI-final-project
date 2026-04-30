@@ -1,0 +1,19 @@
+COMMON STREAMLIT BUGS
+Session state bug: Variables reset on every button click if not stored in st.session_state.
+Fix: Use st.session_state.my_variable instead of a plain Python variable.
+
+Logic inversion bug: Hints say the wrong direction because greater/less than is backwards.
+Fix: If guess > secret, say Go Lower. If guess < secret, say Go Higher.
+
+Empty input bug: Submitting without a number crashes or decrements attempts.
+Fix: Wrap submission logic in a try/except and validate input before processing.
+
+Type mismatch bug: Comparing string to integer always fails the equality check.
+Fix: Always cast input to int before comparing: int(guess) == int(secret).
+
+DEBUGGING PROCESS
+Step 1: Read the error message carefully and find the line number.
+Step 2: Add print statements or use the Developer Debug Info panel to inspect values.
+Step 3: Isolate the bug by testing one function at a time.
+Step 4: Fix the bug, then run pytest to make sure nothing else broke.
+Step 5: Write a test that would have caught this bug earlier.

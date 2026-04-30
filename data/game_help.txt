@@ -1,0 +1,22 @@
+GAME RULES
+The player picks a difficulty: Easy (1-50, 10 attempts), Normal (1-100, 7 attempts), Hard (1-200, 5 attempts).
+The player guesses a number. The game says Go Higher, Go Lower, or You Win.
+Score is calculated based on how many attempts remain when you win.
+If you run out of attempts, the game is over and the secret number is revealed.
+
+HINTS AND STRATEGY
+If the hint says Go Higher, your guess was too low. Pick a bigger number.
+If the hint says Go Lower, your guess was too high. Pick a smaller number.
+The best strategy is binary search: always guess the middle of the remaining range.
+Example: range is 1-100, guess 50. If Go Higher, new range is 51-100, guess 75.
+
+SCORING SYSTEM
+You start with 0 points.
+Each win adds points equal to the attempts remaining multiplied by 10.
+Losing gives 0 points for that round.
+Your total score accumulates across multiple rounds.
+
+DIFFICULTY GUIDE
+Easy: Numbers from 1 to 50, you get 10 attempts. Best for beginners.
+Normal: Numbers from 1 to 100, you get 7 attempts. Standard challenge.
+Hard: Numbers from 1 to 200, you get 5 attempts. Expert level.

@@ -17,6 +17,7 @@ pip-wheel-metadata/
 .env
 .env.*
 *.env
+!.env.example
 
 # Streamlit
 .streamlit/secrets.toml
@@ -31,6 +32,7 @@ coverage.xml
 
 # Logs
 *.log
+logs/*.txt
 
 # OS generated files
 .DS_Store

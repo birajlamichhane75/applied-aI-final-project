@@ -17,9 +17,6 @@ and then refactor logic into a testable module.
 
 ## 🗺️ System Architecture
 
-See `assets/architecture.md` for the full Mermaid diagram source.
-To view the rendered version, paste it into [https://mermaid.live](https://mermaid.live)
-and export as PNG → save as `assets/architecture.png`.
 
 The system has 3 main layers:
 

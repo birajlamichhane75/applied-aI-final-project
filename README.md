@@ -131,15 +131,13 @@ Average confidence: N/A (logic tests are deterministic)
 
 ---
 
-## 🎥 Demo Walkthrough
 
-[INSERT LOOM LINK HERE]
 
 ---
 
 ## 🤔 Reflection
 
-[INSERT 2-3 sentences about what this project taught you about AI]
+This project taught me about the advance concept about how AI really works in backend. This give me a curocity to explore advance concept if AI furthermore.
 
 ---
 

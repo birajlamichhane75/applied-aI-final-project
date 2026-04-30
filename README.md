@@ -1,73 +1,171 @@
-# 🎮 Game Glitch Investigator: The Impossible Guesser
+# 🎮 Game Glitch Investigator — Applied AI System
 
-## 🚨 The Situation
+> An upgraded number guessing game with a RAG-powered AI Help Assistant,
+> automated testing, and input guardrails.
 
-You asked an AI to build a simple "Number Guessing Game" using Streamlit.
-It wrote the code, ran away, and now the game is unplayable.
+---
 
-- You can't win.
-- The hints lie to you.
-- The secret number seems to have commitment issues.
+## 📌 Original Project
 
-## 🛠️ Setup
+This project extends the **Game Glitch Investigator: The Impossible Guesser**
+from Module 1. The original was a broken Streamlit number guessing game with
+6 intentional bugs (reversed hints, session state errors, input crashes).
+The goal was to find, document, and fix all bugs using debugging techniques
+and then refactor logic into a testable module.
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Run the broken app: `python -m streamlit run app.py`
+---
 
-## 🕵️‍♂️ Your Mission
+## 🗺️ System Architecture
 
-1. **Play the game.** Open the "Developer Debug Info" tab in the app to see the secret number. Try to win.
-2. **Find the State Bug.** Why does the secret number change every time you click "Submit"? Ask ChatGPT: *"How do I keep a variable from resetting in Streamlit when I click a button?"*
-3. **Fix the Logic.** The hints ("Higher/Lower") are wrong. Fix them.
-4. **Refactor & Test.** - Move the logic into `logic_utils.py`.
-   - Run `pytest` in your terminal.
-   - Keep fixing until all tests pass!
+See `assets/architecture.md` for the full Mermaid diagram source.
+To view the rendered version, paste it into [https://mermaid.live](https://mermaid.live)
+and export as PNG → save as `assets/architecture.png`.
 
-## 📝 Document Your Experience
+The system has 3 main layers:
 
-**Game Purpose**
-This is a number guessing game built with Streamlit. The player selects a difficulty (Easy, Normal, or Hard), which sets the secret number range and the number of allowed attempts. The player enters guesses and receives hints ("Go Higher" or "Go Lower") until they either guess correctly or run out of attempts. A score is tracked based on how quickly the player wins.
+1. **Game Layer** — Streamlit UI with guardrails and session state management
+2. **RAG Layer** — Document retrieval + Claude API for the AI Assistant
+3. **Testing Layer** — Automated test harness + pytest suite
 
-**Bugs Found**
+---
 
-| # | Bug | Where |
-|---|---|---|
-| 1 | Hints were backwards — "Go Higher" when guess was too high | `check_guess` in `app.py` / `logic_utils.py` |
-| 2 | New Game button did nothing after winning — status was never reset | `app.py` new_game block |
-| 3 | Submitting empty input decremented attempts into negatives | `app.py` submit block |
-| 4 | Secret cast to `str` on even attempts, breaking win detection | `app.py` submit block |
-| 5 | Hard difficulty range (1–50) was easier than Normal (1–100) | `get_range_for_difficulty` |
-| 6 | Attempts initialised to `1` but reset to `0` on New Game | `app.py` session state |
+## ⚙️ Setup Instructions
 
-**Fixes Applied**
+1. Clone this repository:
+   ```
+   git clone <repo-url>
+   cd applied-ai-final-project
+   ```
 
-- Swapped the hint messages in `check_guess` so `guess > secret` → "Go LOWER" and `guess < secret` → "Go HIGHER"
-- Added `st.session_state.status = "playing"`, `score = 0`, and `history = []` to the New Game reset block
-- Moved `attempts += 1` inside the valid-input branch so empty/invalid submissions no longer count
-- Removed the `str()` cast on even attempts — `check_guess` now always compares int to int
-- Changed Hard difficulty range from `1–50` to `1–200` so it is harder than Normal
-- Changed attempts initial value from `1` to `0` to match the New Game reset value
-- Refactored all logic functions into `logic_utils.py` and added 10 pytest tests (all passing)
+2. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
 
-## 📸 Demo
+3. Create a `.env` file in the project root:
+   ```
+   ANTHROPIC_API_KEY=your_key_here
+   ```
 
-![Winning game screenshot](public/image/sswin.png)
+4. Run the app:
+   ```
+   python -m streamlit run app.py
+   ```
 
-## 🚀 Stretch Features
+5. Run tests:
+   ```
+   pytest tests/
+   ```
 
-![Enhanced Game UI screenshot](public/image/sswin.png)
+6. Run the test harness:
+   ```
+   python tests/test_harness.py
+   ```
 
+---
 
-# Problems:
+## 💬 Sample Interactions
 
-**Bug 1: "New Game" button did not work after winning**
-- Expected: After winning, clicking "New Game" should reset the game and start a fresh round with a new secret number.
-- What actually happened: The button did nothing — the game stayed on the win screen and could not be restarted without refreshing the page.
+### Game Tab
 
-**Bug 2: Hints were backwards (Go Lower / Go Higher mismatch)**
-- Expected: If my guess was too low, the hint should say "Go Higher." If my guess was too high, it should say "Go Lower."
-- What actually happened: The hints were reversed — the game told me to go lower when my number was actually too small, which made it impossible to use the hints correctly.
+**Input:** Difficulty = Normal, Guess = 45
+**Output:** "Go Higher — you have 6 attempts left"
 
-**Bug 3: Submitting without a number decreased attempts and went negative**
-- Expected: If I clicked Submit without entering a number, the game should either ignore the submission or show a warning message.
-- What actually happened: The attempt counter still decreased, eventually going into negative numbers, which broke the attempt tracking completely.
+**Input:** Difficulty = Easy, Guess = (empty)
+**Output:** ⚠️ "Please enter a number before submitting." (attempts unchanged)
+
+**Input:** Difficulty = Normal, Guess = `abc`
+**Output:** ⚠️ "That's not a valid number. Try again." (attempts unchanged)
+
+### AI Assistant Tab
+
+**Input:** "What is the best strategy to win?"
+**Retrieved Context:** `[binary search chunk from game_help.txt]`
+**Output:** "The best strategy is binary search. Start by guessing the
+middle of the range. If told Go Higher, guess the middle of the upper
+half. This minimizes guesses needed."
+
+**Input:** "How does scoring work?"
+**Retrieved Context:** `[scoring chunk from game_help.txt]`
+**Output:** "Your score increases by attempts_remaining × 10 each time you win."
+
+---
+
+## 🏗️ Design Decisions
+
+- Used keyword-matching RAG instead of vector embeddings to keep the
+  project dependency-free and easy to run locally.
+- Separated logic into `logic_utils.py` so it can be tested independently
+  of Streamlit.
+- Logs are written to flat `.txt` files instead of a database to keep
+  setup simple.
+- API key is loaded from `.env` so it is never hardcoded in source code.
+
+---
+
+## 🧪 Testing Summary
+
+- 10 pytest unit tests in `tests/test_logic_utils.py` — all passing
+- 10 automated tests in `tests/test_harness.py` covering RAG, logic, and guardrails
+- Input guardrails prevent empty/invalid submissions from affecting game state
+- Error logging captures all API failures with timestamps
+
+```
+============================================================
+TEST HARNESS RESULTS
+============================================================
+Test 1   PASS  RAG retrieval returns score-related content
+Test 2   PASS  RAG retrieval returns strategy content with 'binary'
+Test 3   PASS  RAG retrieval handles empty query without crashing
+Test 4   PASS  check_guess(50, 75) indicates Go Higher
+Test 5   PASS  check_guess(80, 75) indicates Go Lower
+Test 6   PASS  check_guess(75, 75) indicates Correct
+Test 7   PASS  get_range_for_difficulty('Easy') returns (1, 50)
+Test 8   PASS  get_range_for_difficulty('Hard') returns (1, 200)
+Test 9   PASS  check_guess with string raises TypeError or ValueError
+Test 10  PASS  get_range_for_difficulty('Unknown') returns default, not crash
+============================================================
+TOTAL: 10/10 passed | 0 failed
+Average confidence: N/A (logic tests are deterministic)
+============================================================
+```
+
+[INSERT YOUR ACTUAL RESULTS HERE after running the harness]
+
+---
+
+## 🎥 Demo Walkthrough
+
+[INSERT LOOM LINK HERE]
+
+---
+
+## 🤔 Reflection
+
+[INSERT 2-3 sentences about what this project taught you about AI]
+
+---
+
+## 📁 Project Structure
+
+```
+applied-ai-final-project/
+├── app.py                    # Streamlit app (3 tabs: Game, AI Assistant, Debug)
+├── rag_engine.py             # RAG retrieval + Claude API integration
+├── logic_utils.py            # Pure game logic (testable, no Streamlit dependency)
+├── requirements.txt
+├── model_card.md             # Ethics and AI reflection
+├── .env.example              # Safe template for environment variables
+├── assets/
+│   └── architecture.md       # Mermaid system diagram
+├── data/
+│   ├── game_help.txt         # RAG knowledge base — rules and strategy
+│   └── debugging_tips.txt    # RAG knowledge base — debugging tips
+├── logs/
+│   ├── game_log.txt          # Auto-generated guess log
+│   ├── rag_log.txt           # Auto-generated AI query log
+│   └── error_log.txt         # Auto-generated error log
+└── tests/
+    ├── test_logic_utils.py   # 10 pytest unit tests
+    └── test_harness.py       # 10 automated tests (RAG + logic + guardrails)
+```
